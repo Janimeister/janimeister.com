@@ -1,39 +1,67 @@
-import { Suspense, lazy, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { ChannelData } from '../types';
+import type { LoadChannelOptions } from '../api/videos';
+import { useKeepHashTargetInView } from '../hooks/useKeepHashTargetInView';
 import ErrorBoundary from './ErrorBoundary';
-
-// Lazy-load the heaviest section so it streams in.
-const VideoSection = lazy(() => import('./VideoSection'));
+// Imported directly rather than lazily: the section is small and always
+// rendered, and a failed chunk download could not be retried without a reload.
+import VideoSection from './VideoSection';
 
 interface Props {
-  load: () => Promise<ChannelData>;
+  load: (options: Required<LoadChannelOptions>) => Promise<ChannelData>;
 }
 
+type State = { status: 'loading' } | { status: 'ready'; data: ChannelData } | { status: 'error' };
+
 /**
- * Loads the channel feed and renders the video grid. A failed load is
- * contained here with a retry option, so the rest of the page stays usable.
+ * Loads the channel feed and renders the video grid. The first usable feed is
+ * shown at once and replaced if a better one arrives, keeping the visitor's
+ * search and sort. A failed load is contained here with a retry option, so
+ * the rest of the page stays usable.
  */
 export default function VideoArchive({ load }: Props): ReactElement {
   const [attempt, setAttempt] = useState(0);
-  // Stable promise per attempt; `attempt` is a dependency so retrying refetches.
-  const channelPromise = useMemo(() => {
-    const promise = load();
-    // The feed can reject before the lazy VideoSection chunk arrives to `use()`
-    // it; mark it handled so the browser doesn't report an unhandled rejection.
-    // The error still reaches the ErrorBoundary via `use()`.
-    promise.catch(() => {});
-    return promise;
+  const [state, setState] = useState<State>({ status: 'loading' });
+  const containerRef = useRef<HTMLDivElement>(null);
+  useKeepHashTargetInView(containerRef);
+
+  useEffect(() => {
+    // Each attempt cancels the previous one, so a late response from an
+    // abandoned attempt can never overwrite a newer result.
+    const controller = new AbortController();
+    let current = true;
+    const show = (data: ChannelData) => {
+      if (current) setState({ status: 'ready', data });
+    };
+    load({ signal: controller.signal, onUpdate: show }).then(show, () => {
+      if (current) setState((prev) => (prev.status === 'ready' ? prev : { status: 'error' }));
+    });
+    return () => {
+      current = false;
+      controller.abort();
+    };
   }, [load, attempt]);
 
+  const retry = useCallback(() => {
+    setState({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  }, []);
+
   return (
-    <ErrorBoundary
-      key={attempt}
-      fallback={<VideosError onRetry={() => setAttempt((n) => n + 1)} />}
-    >
-      <Suspense fallback={<VideosSkeleton />}>
-        <VideoSection channelPromise={channelPromise} />
-      </Suspense>
-    </ErrorBoundary>
+    <div ref={containerRef}>
+      {state.status === 'loading' ? (
+        <VideosSkeleton />
+      ) : state.status === 'error' ? (
+        <VideosError onRetry={retry} retryLabel="Try again" />
+      ) : (
+        // A render error is not fixed by refetching, so offer a reload.
+        <ErrorBoundary
+          fallback={<VideosError onRetry={() => window.location.reload()} retryLabel="Reload page" />}
+        >
+          <VideoSection data={state.data} />
+        </ErrorBoundary>
+      )}
+    </div>
   );
 }
 
@@ -55,7 +83,7 @@ function VideosSkeleton(): ReactElement {
   );
 }
 
-function VideosError({ onRetry }: { onRetry: () => void }): ReactElement {
+function VideosError({ onRetry, retryLabel }: { onRetry: () => void; retryLabel: string }): ReactElement {
   return (
     <div
       role="alert"
@@ -73,7 +101,7 @@ function VideosError({ onRetry }: { onRetry: () => void }): ReactElement {
           onClick={onRetry}
           className="border border-gold bg-ash-2/60 px-5 py-2 font-display text-xs tracking-[0.3em] uppercase text-gold-bright hover:bg-gold hover:text-ash transition-colors"
         >
-          Try again
+          {retryLabel}
         </button>
         <a
           href="https://www.youtube.com/@janimeister/videos"

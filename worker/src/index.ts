@@ -4,6 +4,8 @@
  * - Uses YouTube Data API v3 (playlistItems) to fetch all uploads (up to 200)
  * - Falls back to the RSS feed (15 videos) when YT_API_KEY is not set
  * - Caches at the edge for 10 minutes; serves stale-while-revalidate up to 1h
+ * - Treats an empty upstream result as a failure: the channel has videos, so
+ *   an empty list is never cached or served as a successful feed
  * - CORS: allows `ALLOWED_ORIGIN` (configure in wrangler.toml) or `*`
  *
  * Secrets (set via `wrangler secret put`):
@@ -98,8 +100,11 @@ export default {
         ? await fetchViaApi(channelId, env.YT_API_KEY, { userAgent: USER_AGENT })
         : await fetchViaRss(channelId, {
             userAgent: USER_AGENT,
-            init: { cf: { cacheTtl: 600, cacheEverything: true } } as RequestInit,
+            init: { cf: { cacheTtl: 600, cacheEverything: true } },
           });
+      // Same rule as the build script: an empty feed for this channel means
+      // the upstream misbehaved, and caching it would hide the archive.
+      if (videos.length === 0) throw new Error('Upstream feed returned zero videos');
     } catch (err) {
       // Log the underlying error but never leak internal details to clients.
       console.error('Feed fetch failed:', err);

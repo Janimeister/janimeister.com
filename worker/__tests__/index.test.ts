@@ -90,6 +90,42 @@ describe('worker', () => {
     assert.equal(store.size, 0);
   });
 
+  test('an empty RSS feed is an uncacheable 502, never a cached empty archive', async () => {
+    globalThis.fetch = mock.fn(async () => new Response('<feed></feed>'));
+    const res = await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
+
+    assert.equal(res.status, 502);
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await res.json(), { error: 'fetch_failed', message: 'Upstream feed unavailable' });
+    await Promise.all(pending);
+    assert.equal(store.size, 0);
+  });
+
+  test('an empty YouTube API result is an uncacheable 502', async () => {
+    globalThis.fetch = mock.fn(async () => Response.json({ items: [] }));
+    const res = await worker.fetch(
+      request('/', { origin: 'https://janimeister.com' }),
+      { ...env, YT_API_KEY: 'test-key' },
+      ctx,
+    );
+
+    assert.equal(res.status, 502);
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    await Promise.all(pending);
+    assert.equal(store.size, 0);
+  });
+
+  test('recovers once the upstream has videos again', async () => {
+    globalThis.fetch = mock.fn(async () => new Response('<feed></feed>'));
+    await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
+    globalThis.fetch = mock.fn(async () => new Response(RSS));
+    const res = await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('X-Cache'), 'MISS');
+    await Promise.all(pending);
+    assert.equal(store.size, 1);
+  });
+
   test('unknown paths return an uncacheable 404', async () => {
     const res = await worker.fetch(request('/nope'), env, ctx);
     assert.equal(res.status, 404);

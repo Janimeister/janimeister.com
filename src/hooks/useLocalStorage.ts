@@ -23,10 +23,13 @@ export function useLocalStorage<T>(
     }
   });
 
-  const touched = useRef(false);
+  // True only while a value set through `setValue` still has to be saved.
+  // `remove` clears it, so removing a key never stores the default again.
+  const pendingWrite = useRef(false);
 
   useEffect(() => {
-    if (!touched.current) return;
+    if (!pendingWrite.current) return;
+    pendingWrite.current = false;
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
@@ -35,12 +38,12 @@ export function useLocalStorage<T>(
   }, [key, value]);
 
   const setValue = useCallback((next: T | ((prev: T) => T)) => {
-    touched.current = true;
+    pendingWrite.current = true;
     setValueState(next);
   }, []);
 
   const remove = useCallback(() => {
-    touched.current = true;
+    pendingWrite.current = false;
     try {
       window.localStorage.removeItem(key);
     } catch {

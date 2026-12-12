@@ -45,6 +45,10 @@ jobs:
       - run: npm ci
       - name: Build (type check + vite build)
         run: npm run build:ci
+      - name: Worker dry run (bundles the Worker with its wrangler.toml)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run worker:check
 
   unit:
     name: Unit Tests

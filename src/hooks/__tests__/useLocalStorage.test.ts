@@ -71,6 +71,28 @@ describe('useLocalStorage', () => {
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('test-key');
   });
 
+  it('leaves the key removed after effects run, and saves again afterwards', () => {
+    localStorageMock.setItem('test-key', JSON.stringify('stored'));
+    const { result } = renderHook(() => useLocalStorage('test-key', 'default'));
+    expect(result.current[0]).toBe('stored');
+
+    act(() => {
+      result.current[1]('changed');
+    });
+    expect(localStorageMock.getItem('test-key')).toBe(JSON.stringify('changed'));
+
+    act(() => {
+      result.current[2]();
+    });
+    expect(result.current[0]).toBe('default');
+    expect(localStorageMock.getItem('test-key')).toBeNull();
+
+    act(() => {
+      result.current[1]('saved-again');
+    });
+    expect(localStorageMock.getItem('test-key')).toBe(JSON.stringify('saved-again'));
+  });
+
   it('handles localStorage errors gracefully on read', () => {
     localStorageMock.getItem.mockImplementationOnce(() => { throw new Error('denied'); });
     const { result } = renderHook(() => useLocalStorage('test-key', 'fallback'));

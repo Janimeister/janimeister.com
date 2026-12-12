@@ -1,6 +1,5 @@
 import { render, screen, act } from '../../test/test-utils';
 import userEvent from '@testing-library/user-event';
-import { Suspense } from 'react';
 import VideoSection from '../VideoSection';
 import type { ChannelData } from '../../types';
 
@@ -35,14 +34,9 @@ const mockData: ChannelData = {
 };
 
 async function renderVideoSection(data: ChannelData = mockData) {
-  const promise = Promise.resolve(data);
   let result!: ReturnType<typeof render>;
   await act(async () => {
-    result = render(
-      <Suspense fallback={<div>Loading...</div>}>
-        <VideoSection channelPromise={promise} />
-      </Suspense>
-    );
+    result = render(<VideoSection data={data} />);
   });
   return result;
 }

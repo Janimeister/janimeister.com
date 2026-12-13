@@ -50,6 +50,8 @@ npm run preview
 
 `npm run build:ci` skips the fetch and does not create feed data. `npm run build:e2e` builds from `.e2e-public/`, a copy of `public/` holding the test fixture (`vite build --mode e2e`), so the fixture never replaces `public/videos.json`.
 
+Both `dev:fixture` and `build:e2e` ignore `VITE_VIDEO_API` from the shell and environment files. The browser uses only the fixture, and the fixture build allows only same-origin connections.
+
 ## Live updates via Cloudflare Worker (optional)
 
 Review `CHANNEL_ID` and `ALLOWED_ORIGIN` in [worker/wrangler.toml](worker/wrangler.toml). The npm scripts pass that configuration to Wrangler:

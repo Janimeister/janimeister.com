@@ -88,14 +88,17 @@ function syncNotices(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // loadEnv also picks up VITE_* variables from the shell (as set in CI).
-  const liveApiUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_VIDEO_API || undefined;
+  // Fixture builds must ignore live URLs inherited from the shell or .env
+  // both in the browser bundle and in the generated connect-src policy.
+  const fixtureMode = mode === 'e2e';
+  const liveApiUrl = fixtureMode ? undefined : loadEnv(mode, process.cwd(), 'VITE_').VITE_VIDEO_API || undefined;
 
   return {
     base,
     // `build:e2e` builds from an isolated copy of public/ holding the test
     // fixture (scripts/copy-e2e-fixture.mjs), keeping it out of public/.
-    publicDir: mode === 'e2e' ? '.e2e-public' : 'public',
+    publicDir: fixtureMode ? '.e2e-public' : 'public',
+    define: fixtureMode ? { 'import.meta.env.VITE_VIDEO_API': JSON.stringify('') } : {},
     plugins: [syncNotices(), react(), tailwindcss(), injectCsp(liveApiUrl), injectNoscriptVideos()],
     build: {
       target: 'es2022',

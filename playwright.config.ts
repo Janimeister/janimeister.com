@@ -15,6 +15,8 @@ export default defineConfig({
     ? undefined
     : {
         command: 'npm run build:e2e && npm run preview -- --port=4173 --strictPort --host 127.0.0.1',
+        // A local live feed must never override the checked-in fixture.
+        env: { VITE_VIDEO_API: 'http://localhost:4173/__live-feed' },
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,

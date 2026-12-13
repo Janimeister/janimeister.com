@@ -91,6 +91,20 @@ test.describe('Storage notice and keyboard focus', () => {
     });
   }
 
+  test('the skip link keeps the start of main in view with the notice open', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByTestId('video-card').first().waitFor();
+    await expect(page.getByTestId('consent-accept')).toBeVisible();
+
+    await page.getByRole('link', { name: /skip to main content/i }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main')).toBeFocused();
+    await scrollSettled(page);
+    await expect(page.locator('#home')).toBeInViewport();
+    expect(await viewportTop(page, '#main')).toBeGreaterThanOrEqual(0);
+  });
+
   test('the notice buttons come right after the skip link', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit only tabs to links with a non-default setting');
     await page.goto('/');

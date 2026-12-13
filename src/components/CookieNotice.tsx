@@ -42,6 +42,9 @@ function useKeepFocusClearOf(notice: HTMLElement | null): void {
     const uncover = (target: Element) => {
       const n = notice.getBoundingClientRect();
       const t = target.getBoundingClientRect();
+      // The skip link focuses the whole main landmark. Aligning the bottom
+      // of a viewport-sized or taller target would hide its beginning.
+      if (t.height >= window.innerHeight) return;
       const hidden = t.bottom > n.top && t.top < n.bottom && t.right > n.left && t.left < n.right;
       if (hidden) window.scrollBy({ top: t.bottom - n.top + FOCUS_CLEARANCE_PX, behavior: 'instant' });
     };

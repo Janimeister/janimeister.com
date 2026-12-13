@@ -20,6 +20,8 @@ export default function App(): ReactElement {
       >
         Skip to main content
       </a>
+      {/* Early in the document so its buttons follow the skip link in tab order. */}
+      <CookieNotice />
 
       <Nav />
 
@@ -36,7 +38,6 @@ export default function App(): ReactElement {
       </main>
 
       <Footer />
-      <CookieNotice />
       <ThirdPartyNotices />
     </div>
   );

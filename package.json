@@ -10,18 +10,21 @@
   "scripts": {
     "prebuild": "node --env-file-if-exists .env scripts/fetch-videos.mjs",
     "dev": "vite",
+    "dev:fixture": "node scripts/copy-e2e-fixture.mjs && vite --mode e2e",
     "build": "tsc -b && vite build",
     "build:ci": "tsc -b && vite build",
-    "build:e2e": "node scripts/copy-e2e-fixture.mjs && tsc -b && vite build",
+    "build:e2e": "node scripts/copy-e2e-fixture.mjs && tsc -b && vite build --mode e2e",
     "preview": "vite preview",
     "fetch:videos": "node --env-file-if-exists .env scripts/fetch-videos.mjs",
     "lint": "tsc -b --pretty",
     "test": "jest",
-    "test:node": "node --test \"shared/**/*.test.mjs\" \"worker/**/*.test.ts\"",
+    "test:node": "node --test \"shared/**/*.test.mjs\" \"scripts/**/*.test.mjs\" \"worker/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium firefox webkit",
-    "worker:dev": "wrangler dev worker/src/index.ts",
-    "worker:deploy": "wrangler deploy"
+    "worker:dev": "wrangler dev --config worker/wrangler.toml",
+    "worker:deploy": "wrangler deploy --config worker/wrangler.toml",
+    "worker:check": "wrangler deploy --config worker/wrangler.toml --dry-run --outdir .wrangler/dry-run",
+    "notices:sync": "node scripts/sync-notices.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",

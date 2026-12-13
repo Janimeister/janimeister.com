@@ -129,10 +129,12 @@ describe('fetchChannelData', () => {
     await expect(fetchChannelData({ staticUrl: '/videos.json', liveUrl: 'https://live.test' })).resolves.toEqual(live);
   });
 
-  it('uses an empty live feed rather than failing when the static feed is down', async () => {
+  it('rejects rather than showing an empty archive when the static feed is down and the live feed is empty', async () => {
     routes['/videos.json'] = networkError();
     routes['https://live.test'] = ok(feed([]));
-    await expect(fetchChannelData({ staticUrl: '/videos.json', liveUrl: 'https://live.test' })).resolves.toEqual(feed([]));
+    await expect(fetchChannelData({ staticUrl: '/videos.json', liveUrl: 'https://live.test' })).rejects.toThrow(
+      'Failed to fetch',
+    );
   });
 
   it('rejects with the static error when both feeds fail', async () => {
@@ -147,5 +149,96 @@ describe('fetchChannelData', () => {
     routes['/videos.json'] = ok(feed());
     await fetchChannelData({ staticUrl: '/videos.json' });
     expect(globalThis.fetch).toHaveBeenCalledWith('/videos.json', expect.objectContaining({ cache: 'no-cache' }));
+  });
+
+  describe('progressive loading', () => {
+    const LIVE = 'https://live.test';
+    const live = feed([{ ...video, id: 'live' }]);
+    const hang = () => () => new Promise<never>(() => {});
+    function deferred() {
+      let release!: () => void;
+      const gate = new Promise<void>((r) => {
+        release = r;
+      });
+      return { gate, release };
+    }
+
+    it('publishes the static feed while the live feed is still pending, then upgrades', async () => {
+      const liveGate = deferred();
+      routes['/videos.json'] = ok(feed());
+      routes[LIVE] = async () => {
+        await liveGate.gate;
+        return { ok: true, status: 200, json: async () => live };
+      };
+      const updates: unknown[] = [];
+      const result = fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, onUpdate: (d) => updates.push(d) });
+
+      await new Promise((r) => setTimeout(r, 0));
+      expect(updates).toEqual([feed()]);
+
+      liveGate.release();
+      await expect(result).resolves.toEqual(live);
+      expect(updates).toEqual([feed(), live]);
+    });
+
+    it('does not downgrade to a static feed that arrives after the live feed', async () => {
+      const staticGate = deferred();
+      routes['/videos.json'] = async () => {
+        await staticGate.gate;
+        return { ok: true, status: 200, json: async () => feed() };
+      };
+      routes[LIVE] = ok(live);
+      const updates: unknown[] = [];
+      await expect(
+        fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, onUpdate: (d) => updates.push(d) }),
+      ).resolves.toEqual(live);
+      staticGate.release();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(updates).toEqual([live]);
+    });
+
+    it('settles on the static feed when the live feed hangs past its deadline', async () => {
+      routes['/videos.json'] = ok(feed());
+      routes[LIVE] = hang();
+      const onUpdate = jest.fn();
+      await expect(
+        fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, timeoutMs: 20, onUpdate }),
+      ).resolves.toEqual(feed());
+      expect(onUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses the live feed when the static feed hangs past its deadline', async () => {
+      routes['/videos.json'] = hang();
+      routes[LIVE] = ok(live);
+      await expect(fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, timeoutMs: 20 })).resolves.toEqual(
+        live,
+      );
+    });
+
+    it('rejects with a timeout when both feeds hang', async () => {
+      routes['/videos.json'] = hang();
+      routes[LIVE] = hang();
+      await expect(fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, timeoutMs: 20 })).rejects.toThrow(
+        'Feed timed out after 20 ms from /videos.json',
+      );
+    });
+
+    it('times out a static-only feed that never answers', async () => {
+      routes['/videos.json'] = hang();
+      await expect(fetchChannelData({ staticUrl: '/videos.json', timeoutMs: 20 })).rejects.toThrow(/timed out/);
+    });
+
+    it('stops both requests when the caller aborts', async () => {
+      routes['/videos.json'] = hang();
+      routes[LIVE] = hang();
+      const controller = new AbortController();
+      const onUpdate = jest.fn();
+      const result = fetchChannelData({ staticUrl: '/videos.json', liveUrl: LIVE, signal: controller.signal, onUpdate });
+      controller.abort(new Error('superseded'));
+      await expect(result).rejects.toThrow('superseded');
+      expect(onUpdate).not.toHaveBeenCalled();
+      const signals = (globalThis.fetch as jest.Mock).mock.calls.map(([, init]) => (init as RequestInit).signal);
+      expect(signals.every((s) => s?.aborted)).toBe(true);
+    });
   });
 });

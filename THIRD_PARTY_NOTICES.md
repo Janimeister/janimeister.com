@@ -2,13 +2,13 @@
 
 This document covers the direct dependencies declared in this project's `package.json`, using the resolved package versions recorded in `package-lock.json`. Their licenses and copyright notices are listed below. License texts may be reproduced inline or referenced from another package entry when the same license text already appears elsewhere in this document.
 
-Packages included: react, react-dom, @fontsource/cinzel, @fontsource/eb-garamond, vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite, typescript, jest, jest-environment-jsdom, ts-jest, ts-node, @testing-library/jest-dom, @testing-library/react, @testing-library/user-event, @playwright/test, @axe-core/playwright, wrangler, @types/jest, @types/node, @types/react, @types/react-dom.
+Packages included: react, react-dom, @fontsource/cinzel, @fontsource/eb-garamond, vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite, typescript, jest, jest-environment-jsdom, ts-jest, ts-node, @testing-library/jest-dom, @testing-library/react, @testing-library/user-event, @playwright/test, @axe-core/playwright, wrangler, @cloudflare/workers-types, @types/jest, @types/node, @types/react, @types/react-dom.
 
 ---
 
 ## React
 
-**Version:** 19.2.8  
+**Version:** 19.3.1  
 **License:** MIT  
 **Copyright:** Copyright (c) Meta Platforms, Inc. and affiliates.  
 **Homepage:** https://react.dev  
@@ -45,7 +45,7 @@ SOFTWARE.
 
 ## react-dom
 
-**Version:** 19.2.8  
+**Version:** 19.3.1  
 **License:** MIT  
 **Copyright:** Copyright (c) Meta Platforms, Inc. and affiliates.  
 **Homepage:** https://react.dev  
@@ -56,7 +56,7 @@ SOFTWARE.
 
 ## Vite
 
-**Version:** 8.2.1  
+**Version:** 8.4.2  
 **License:** MIT  
 **Copyright:** Copyright (c) 2019-present, Yuxi (Evan) You and Vite contributors.  
 **Homepage:** https://vite.dev  
@@ -93,7 +93,7 @@ SOFTWARE.
 
 ## @vitejs/plugin-react
 
-**Version:** 6.0.5  
+**Version:** 6.3.1  
 **License:** MIT  
 **Copyright:** Copyright (c) 2019-present, Yuxi (Evan) You and Vite contributors.  
 **Homepage:** https://github.com/vitejs/vite-plugin-react  
@@ -104,7 +104,7 @@ SOFTWARE.
 
 ## Tailwind CSS
 
-**Version:** 4.3.3  
+**Version:** 4.3.5  
 **License:** MIT  
 **Copyright:** Copyright (c) Tailwind Labs, Inc.  
 **Homepage:** https://tailwindcss.com  
@@ -141,7 +141,7 @@ SOFTWARE.
 
 ## @tailwindcss/vite
 
-**Version:** 4.3.3  
+**Version:** 4.3.5  
 **License:** MIT  
 **Copyright:** Copyright (c) Tailwind Labs, Inc.  
 **Homepage:** https://github.com/tailwindlabs/tailwindcss/tree/next/packages/%40tailwindcss/vite  
@@ -152,7 +152,7 @@ SOFTWARE.
 
 ## TypeScript
 
-**Version:** 5.9.3  
+**Version:** 6.0.3  
 **License:** Apache-2.0  
 **Copyright:** Copyright (c) Microsoft Corporation.  
 **Homepage:** https://www.typescriptlang.org  
@@ -376,7 +376,7 @@ SOFTWARE.
 
 ## Jest
 
-**Version:** 30.4.2  
+**Version:** 30.5.2  
 **License:** MIT  
 **Copyright:** Copyright (c) Meta Platforms, Inc. and affiliates.  
 **Homepage:** https://jestjs.io  
@@ -413,7 +413,7 @@ SOFTWARE.
 
 ## jest-environment-jsdom
 
-**Version:** 30.4.1  
+**Version:** 30.5.2  
 **License:** MIT  
 **Copyright:** Copyright (c) Meta Platforms, Inc. and affiliates.  
 **Homepage:** https://github.com/jestjs/jest  
@@ -424,7 +424,7 @@ SOFTWARE.
 
 ## ts-jest
 
-**Version:** 29.4.12  
+**Version:** 29.4.15  
 **License:** MIT  
 **Copyright:** Copyright (c) 2016-2018 Kulshekhar Kabra.  
 **Homepage:** https://kulshekhar.github.io/ts-jest  
@@ -498,7 +498,7 @@ SOFTWARE.
 
 ## @testing-library/jest-dom
 
-**Version:** 7.0.1  
+**Version:** 8.0.0  
 **License:** MIT  
 **Copyright:** Copyright (c) 2017 Kent C. Dodds.  
 **Homepage:** https://github.com/testing-library/jest-dom  
@@ -535,7 +535,7 @@ SOFTWARE.
 
 ## @testing-library/react
 
-**Version:** 16.3.2  
+**Version:** 16.3.3  
 **License:** MIT  
 **Copyright:** Copyright (c) 2017 Kent C. Dodds.  
 **Homepage:** https://github.com/testing-library/react-testing-library  
@@ -546,7 +546,7 @@ SOFTWARE.
 
 ## @testing-library/user-event
 
-**Version:** 14.6.4  
+**Version:** 14.6.14  
 **License:** MIT  
 **Copyright:** Copyright (c) 2020 Giorgio Polvara.  
 **Homepage:** https://github.com/testing-library/user-event  
@@ -583,7 +583,7 @@ SOFTWARE.
 
 ## @playwright/test
 
-**Version:** 1.62.1  
+**Version:** 1.65.2  
 **License:** Apache-2.0  
 **Copyright:** Copyright (c) Microsoft Corporation.  
 **Homepage:** https://playwright.dev  
@@ -598,7 +598,7 @@ SOFTWARE.
 
 ## @axe-core/playwright
 
-**Version:** 4.13.0  
+**Version:** 4.14.1  
 **License:** MPL-2.0  
 **Copyright:** Copyright (c) Deque Systems, Inc.  
 **Homepage:** https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright  
@@ -976,7 +976,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 ## Wrangler
 
-**Version:** 4.123.0  
+**Version:** 4.172.1  
 **License:** MIT OR Apache-2.0  
 **Copyright:** Copyright (c) Cloudflare, Inc.  
 **Homepage:** https://github.com/cloudflare/workers-sdk  
@@ -1010,6 +1010,17 @@ SOFTWARE.
 
 *Alternative Apache-2.0 option: see the full Apache License 2.0 text under TypeScript above.*
 </details>
+
+---
+
+## @cloudflare/workers-types
+
+**Version:** 5.20261210.1  
+**License:** MIT OR Apache-2.0  
+**Copyright:** Copyright (c) Cloudflare, Inc.  
+**Homepage:** https://github.com/cloudflare/workerd  
+
+*See MIT License text under Wrangler above; alternatively Apache-2.0, see the full text under TypeScript above.*
 
 ---
 
@@ -1052,7 +1063,7 @@ SOFTWARE.
 
 ## @types/node
 
-**Version:** 26.2.0  
+**Version:** 26.6.11  
 **License:** MIT  
 **Copyright:** Copyright (c) Microsoft Corporation.  
 **Homepage:** https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node  
@@ -1063,7 +1074,7 @@ SOFTWARE.
 
 ## @types/react
 
-**Version:** 19.2.18  
+**Version:** 19.3.3  
 **License:** MIT  
 **Copyright:** Copyright (c) Microsoft Corporation.  
 **Homepage:** https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react  
@@ -1074,7 +1085,7 @@ SOFTWARE.
 
 ## @types/react-dom
 
-**Version:** 19.2.4  
+**Version:** 19.3.0  
 **License:** MIT  
 **Copyright:** Copyright (c) Microsoft Corporation.  
 **Homepage:** https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom  
@@ -1085,7 +1096,7 @@ SOFTWARE.
 
 ## @fontsource/cinzel
 
-**Version:** 5.3.0  
+**Version:** 5.3.1  
 **License:** OFL-1.1  
 **Copyright:** Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)  
 **Homepage:** https://fontsource.org/fonts/cinzel  
@@ -1188,7 +1199,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## @fontsource/eb-garamond
 
-**Version:** 5.3.0  
+**Version:** 5.3.1  
 **License:** OFL-1.1  
 **Copyright:** Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)  
 **Homepage:** https://fontsource.org/fonts/eb-garamond  

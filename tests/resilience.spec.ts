@@ -2,6 +2,17 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Resilience', () => {
+  test('fixture mode ignores a configured live feed', async ({ page }) => {
+    let requested = false;
+    await page.route('**/__live-feed', (route) => {
+      requested = true;
+      return route.fulfill({ json: { videos: [{ id: 'live', title: 'Live entry' }] } });
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('video-card').first()).toContainText('Malenia, Blade of Miquella');
+    expect(requested).toBe(false);
+  });
+
   test('a failed feed keeps the page usable and offers YouTube + retry', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));

@@ -1,15 +1,10 @@
 import type { ChannelData, Video } from '../types';
+import { isNonEmptyString, isUsableVideo } from '../../shared/video';
 
 const CHANNEL_URL = 'https://www.youtube.com/@janimeister';
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '';
-}
-
-function toVideo(value: unknown): Video | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const v = value as Record<string, unknown>;
-  if (!isNonEmptyString(v.id) || !isNonEmptyString(v.title)) return null;
+function toVideo(v: unknown): Video | null {
+  if (!isUsableVideo(v)) return null;
   const fallbackUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
   return {
     id: v.id,

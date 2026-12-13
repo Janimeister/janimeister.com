@@ -63,6 +63,15 @@ describe('fetch-videos refresh', () => {
     assert.equal(readFileSync(out, 'utf8'), realFeed);
   });
 
+  test('keeps a usable snapshot when every new title is blank', () => {
+    writeFileSync(out, realFeed);
+    const blankTitle = RSS.replace('Malenia', '   ');
+    const result = run(stub(`globalThis.fetch = async () => new Response(${JSON.stringify(blankTitle)});`));
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /has no usable videos/);
+    assert.equal(readFileSync(out, 'utf8'), realFeed);
+  });
+
   test('refuses to reuse the e2e fixture as a production fallback', () => {
     writeFileSync(out, fixture);
     const result = run(OFFLINE);
@@ -73,6 +82,7 @@ describe('fetch-videos refresh', () => {
   test('refuses to reuse an empty or corrupt feed', () => {
     for (const [contents, reason] of [
       [JSON.stringify({ videos: [] }), /has no videos/],
+      [JSON.stringify({ videos: [null, {}, { id: 'abc', title: '  ' }] }), /has no usable videos/],
       ['{"videos": [', /is not valid JSON/],
     ]) {
       writeFileSync(out, contents);

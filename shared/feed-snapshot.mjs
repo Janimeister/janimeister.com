@@ -2,6 +2,7 @@
 // writes for new snapshots. Plain JavaScript; types in `feed-snapshot.d.mts`.
 
 import { rename, rm, writeFile } from 'node:fs/promises';
+import { isUsableVideo } from './video.ts';
 
 const FIXTURE_ID = /^fixture\d+$/;
 
@@ -18,6 +19,7 @@ export function snapshotProblem(data) {
   if (data.fixture === true || data.videos.some((v) => typeof v?.id === 'string' && FIXTURE_ID.test(v.id))) {
     return 'contains e2e fixture data';
   }
+  if (!data.videos.some(isUsableVideo)) return 'has no usable videos';
   return null;
 }
 

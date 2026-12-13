@@ -16,4 +16,10 @@ describe('snapshotProblem', () => {
     assert.equal(snapshotProblem({ fixture: true, videos: [{ id: 'abc' }] }), 'contains e2e fixture data');
     assert.equal(snapshotProblem({ videos: [{ id: 'fixture001' }] }), 'contains e2e fixture data');
   });
+
+  test('requires at least one entry the browser can display', () => {
+    const invalid = [null, {}, { id: 1, title: 'Boss' }, { id: ' ', title: 'Boss' }, { id: 'abc', title: '  ' }];
+    assert.equal(snapshotProblem({ videos: invalid }), 'has no usable videos');
+    assert.equal(snapshotProblem({ videos: [...invalid, { id: 'abc', title: 'Boss' }] }), null);
+  });
 });

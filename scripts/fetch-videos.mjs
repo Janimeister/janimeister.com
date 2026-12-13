@@ -58,8 +58,6 @@ async function main() {
       console.warn('⚠ YT_API_KEY not set; falling back to RSS feed (15 videos max).');
       videos = await fetchViaRss(CHANNEL_ID, { userAgent: USER_AGENT });
     }
-    if (!videos.length) throw new Error('Feed returned zero entries');
-
     const data = {
       channelId: CHANNEL_ID,
       channelTitle: CHANNEL_TITLE,
@@ -67,6 +65,8 @@ async function main() {
       fetchedAt: new Date().toISOString(),
       videos,
     };
+    const problem = snapshotProblem(data);
+    if (problem) throw new Error(`Fetched feed ${problem}`);
     await writeFileAtomic(OUT, JSON.stringify(data, null, 2));
     console.log(`✔ Wrote ${videos.length} videos to ${OUT}`);
   } catch (err) {

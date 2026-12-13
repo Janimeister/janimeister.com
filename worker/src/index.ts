@@ -100,7 +100,9 @@ export default {
         ? await fetchViaApi(channelId, env.YT_API_KEY, { userAgent: USER_AGENT })
         : await fetchViaRss(channelId, {
             userAgent: USER_AGENT,
-            init: { cf: { cacheTtl: 600, cacheEverything: true } },
+            // An HTTP 200 can still be an empty feed. Cache only the
+            // validated JSON below so the next request can retry YouTube.
+            init: { cache: 'no-store' },
           });
       // Same rule as the build script: an empty feed for this channel means
       // the upstream misbehaved, and caching it would hide the archive.

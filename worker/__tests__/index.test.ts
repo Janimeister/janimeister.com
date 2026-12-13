@@ -115,11 +115,18 @@ describe('worker', () => {
     assert.equal(store.size, 0);
   });
 
-  test('recovers once the upstream has videos again', async () => {
-    globalThis.fetch = mock.fn(async () => new Response('<feed></feed>'));
-    await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
-    globalThis.fetch = mock.fn(async () => new Response(RSS));
+  test('bypasses the raw RSS cache and recovers on the next request', async () => {
+    const upstream = mock.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(RSS));
+    upstream.mock.mockImplementationOnce(async () => new Response('<feed></feed>'));
+    globalThis.fetch = upstream;
+    const empty = await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
+    assert.equal(empty.status, 502);
     const res = await worker.fetch(request('/', { origin: 'https://janimeister.com' }), env, ctx);
+    assert.equal(upstream.mock.callCount(), 2);
+    for (const { arguments: [, init] } of upstream.mock.calls) {
+      assert.equal(init?.cache, 'no-store');
+      assert.ok(init && !('cf' in init));
+    }
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('X-Cache'), 'MISS');
     await Promise.all(pending);

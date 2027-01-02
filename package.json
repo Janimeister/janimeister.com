@@ -27,7 +27,7 @@
     "notices:sync": "node scripts/sync-notices.mjs"
   },
   "dependencies": {
-    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/cinzel": "^6.0.0",
     "@fontsource/eb-garamond": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
